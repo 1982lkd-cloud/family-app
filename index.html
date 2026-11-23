@@ -1,0 +1,3279 @@
+<!DOCTYPE html>
+<html lang="ko"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMzA4Mzg1NjYwODg3MjI5OTYxMSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2ViNzczYjEzYzlkZjljYjVfaW5kZXguaHRtbC04NzEifSwiZXhwIjoxNzk1NDE2MjA3LCJpYXQiOjE3OTU0MTI2MDcsImFsZyI6IlJTMjU2In0.oqcvEnW9YEUHxZ-ImEyzDZn9vdFdU1LwzyHC_agwGe4eiuytIAVjjgycaYIxvZUeIqeUu5QB5wxbVD3zPqK_bDvB6RQQLQWGUQEeQPYnA8wYYDlpsOkTm22ksmXTwVX9rR6TAQuxmmpOnk9x6z9eiJ-IiUWtZfryQhLvGFXU5WfnZgVuoBTAot2y28oBWnGm5Fg50zmj-_4dH6FCxIS-MG8r73yJeSNWGobShRQA7cKHa6ehLkpvyde9gfdXQIYnPtjUBxJhYxEFd0AX4AtE8kZszh9E1H-Kmg57P_J17gUrlL2jBU60XiF0YGpP5v-kk5Cb1okChNmWFnz8TaE9kA","c_eb773b13c9df9cb5_index.html-871")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>우리집 집관리 대시보드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+            background-color: #F4F6F9;
+            color: #1E293B;
+            margin: 0;
+            padding-bottom: calc(5.5rem + var(--safe-bottom));
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+        header.sticky-header {
+            padding-top: calc(0.75rem + var(--safe-top));
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        button, select, input {
+            touch-action: manipulation;
+        }
+        .touch-target {
+            min-height: 44px;
+            min-width: 44px;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.6; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-sheet {
+            animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0px}.bottom-0{bottom:0px}.left-0{left:0px}.left-1\/2{left:50%}.right-0{right:0px}.top-0{top:0px}.top-20{top:5rem}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-2\.5{margin-top:0.625rem}.mt-3{margin-top:0.75rem}.mt-3\.5{margin-top:0.875rem}.-ml-1{margin-left:-0.25rem}.-mr-1{margin-right:-0.25rem}.-mt-1{margin-top:-0.25rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-5{height:1.25rem}.h-8{height:2rem}.h-1{height:0.25rem}.h-6{height:1.5rem}.max-h-\[88vh\]{max-height:88vh}.max-h-\[90vh\]{max-height:90vh}.max-h-\[92vh\]{max-height:92vh}.w-5{width:1.25rem}.w-8{width:2rem}.w-full{width:100%}.w-1{width:0.25rem}.w-6{width:1.5rem}.min-w-0{min-width:0px}.max-w-lg{max-width:32rem}.flex-1{flex:1 1 0%}.flex-\[2\]{flex:2}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.list-disc{list-style-type:disc}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.break-keep{word-break:keep-all}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-300\/30{border-color:rgb(252 211 77 / 0.3)}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254 / var(--tw-border-opacity, 1))}.border-blue-300\/30{border-color:rgb(147 197 253 / 0.3)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-emerald-300\/30{border-color:rgb(110 231 183 / 0.3)}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-rose-300\/30{border-color:rgb(253 164 175 / 0.3)}.border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.bg-\[\#1E3A5F\]{--tw-bg-opacity:1;background-color:rgb(30 58 95 / var(--tw-bg-opacity, 1))}.bg-amber-400\/20{background-color:rgb(251 191 36 / 0.2)}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-50\/80{background-color:rgb(255 251 235 / 0.8)}.bg-black\/15{background-color:rgb(0 0 0 / 0.15)}.bg-blue-400\/25{background-color:rgb(96 165 250 / 0.25)}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-50\/70{background-color:rgb(239 246 255 / 0.7)}.bg-blue-50\/80{background-color:rgb(239 246 255 / 0.8)}.bg-emerald-400\/20{background-color:rgb(52 211 153 / 0.2)}.bg-emerald-50\/80{background-color:rgb(236 253 245 / 0.8)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-rose-400\/25{background-color:rgb(251 113 133 / 0.25)}.bg-transparent{background-color:transparent}.bg-white\/20{background-color:rgb(255 255 255 / 0.2)}.bg-cyan-50{--tw-bg-opacity:1;background-color:rgb(236 254 255 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-teal-50{--tw-bg-opacity:1;background-color:rgb(240 253 250 / var(--tw-bg-opacity, 1))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-600{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgb(5 150 105 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-orange-500{--tw-gradient-to:#f97316 var(--tw-gradient-to-position)}.to-teal-600{--tw-gradient-to:#0d9488 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-5{padding:1.25rem}.p-8{padding:2rem}.px-0\.5{padding-left:0.125rem;padding-right:0.125rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.pb-0\.5{padding-bottom:0.125rem}.pb-3{padding-bottom:0.75rem}.pl-4{padding-left:1rem}.pr-0\.5{padding-right:0.125rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-1\.5{padding-top:0.375rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-0\.5{padding-top:0.125rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.text-\[\#1E3A5F\]{--tw-text-opacity:1;color:rgb(30 58 95 / var(--tw-text-opacity, 1))}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199 / var(--tw-text-opacity, 1))}.text-amber-50{--tw-text-opacity:1;color:rgb(255 251 235 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-blue-100{--tw-text-opacity:1;color:rgb(219 234 254 / var(--tw-text-opacity, 1))}.text-emerald-100{--tw-text-opacity:1;color:rgb(209 250 229 / var(--tw-text-opacity, 1))}.text-emerald-50{--tw-text-opacity:1;color:rgb(236 253 245 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75 / var(--tw-text-opacity, 1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-rose-100{--tw-text-opacity:1;color:rgb(255 228 230 / var(--tw-text-opacity, 1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-cyan-700{--tw-text-opacity:1;color:rgb(14 116 144 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-teal-700{--tw-text-opacity:1;color:rgb(15 118 110 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.accent-\[\#1E3A5F\]{accent-color:#1E3A5F}.opacity-0{opacity:0}.opacity-80{opacity:0.8}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.focus\:border-\[\#1E3A5F\]:focus{--tw-border-opacity:1;border-color:rgb(30 58 95 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:bg-amber-100:active{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.active\:bg-amber-400\/30:active{background-color:rgb(251 191 36 / 0.3)}.active\:bg-black\/25:active{background-color:rgb(0 0 0 / 0.25)}.active\:bg-blue-100:active{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.active\:bg-emerald-400\/30:active{background-color:rgb(52 211 153 / 0.3)}.active\:bg-emerald-700:active{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.active\:bg-rose-100:active{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.active\:bg-slate-200:active{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.active\:bg-slate-800:active{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.active\:bg-white\/20:active{background-color:rgb(255 255 255 / 0.2)}.active\:bg-slate-100:active{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.active\:bg-slate-200\/70:active{background-color:rgb(226 232 240 / 0.7)}.active\:text-amber-800:active{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}</style></head>
+<body>
+
+    <!-- 상단 고정 헤더 -->
+    <header class="sticky-header sticky top-0 z-30 bg-[#1E3A5F] text-white shadow-md px-4 pb-3">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xl shrink-0" aria-hidden="true">🏡</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-base font-bold tracking-tight truncate">우리집 집관리 대시보드</h1>
+                    </div>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span id="activeYearBadge" class="inline-flex items-center text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-400/25 text-blue-100 border border-blue-300/30">2026년 기준</span>
+                        <span id="syncStatusBadge" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-100 border border-emerald-300/30">🟢 실시간 동기화</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openHistoryModal()" class="touch-target px-2.5 py-1.5 rounded-xl bg-amber-400/20 active:bg-amber-400/30 text-amber-100 border border-amber-300/30 text-xs font-semibold flex items-center gap-1 transition">
+                    <span>📜</span><span>한 일 기록</span>
+                </button>
+                <button type="button" onclick="openNewYearModal()" class="touch-target px-2.5 py-1.5 rounded-xl bg-emerald-400/20 active:bg-emerald-400/30 text-emerald-100 border border-emerald-300/30 text-xs font-semibold flex items-center gap-1 transition">
+                    <span>🌅</span><span>새해</span>
+                </button>
+                <button type="button" onclick="openOverviewModal()" class="touch-target px-2 py-1.5 rounded-xl bg-white/10 active:bg-white/20 text-xs font-semibold flex items-center gap-1 transition" aria-label="연간 요약표">
+                    <span>📊</span>
+                </button>
+                <button type="button" onclick="openSettingsModal()" class="touch-target p-2 rounded-xl bg-white/10 active:bg-white/20 text-sm flex items-center justify-center transition" aria-label="설정 및 파일 저장">
+                    <span>⚙️</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="max-w-lg mx-auto px-3.5 pt-3 space-y-3">
+
+        <!-- 새해 자동 감지 안내 배너 (달력 연도가 기준 연도보다 클 때 노출) -->
+        <div id="newYearAutoBanner" class="hidden bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+                <p class="text-xs font-extrabold" id="newYearAutoBannerTitle">🎊 2027년 새해가 되었습니다!</p>
+                <p class="text-[11px] text-emerald-50 mt-0.5">작년 한 일 기록은 남기고 올해 체크리스트를 새로 시작하세요.</p>
+            </div>
+            <button type="button" onclick="openNewYearModal()" class="touch-target shrink-0 px-3 py-2 rounded-xl bg-white text-emerald-800 text-xs font-extrabold shadow-xs active:scale-95 transition">
+                새해 시작하기
+            </button>
+        </div>
+
+        <!-- 1. 월 선택 바 (이전/다음 버튼 + 1월~12월 가로 스크롤) -->
+        <section class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="changeMonthBy(-1)" aria-label="이전 달" class="w-8 h-8 rounded-lg bg-slate-100 active:bg-slate-200 text-xs font-bold text-slate-700 flex items-center justify-center">◀</button>
+                    <span class="text-sm font-extrabold text-[#1E3A5F] px-1" id="currentMonthHeading">2026년 11월 집관리</span>
+                    <button type="button" onclick="changeMonthBy(1)" aria-label="다음 달" class="w-8 h-8 rounded-lg bg-slate-100 active:bg-slate-200 text-xs font-bold text-slate-700 flex items-center justify-center">▶</button>
+                </div>
+                <button type="button" onclick="jumpToCurrentMonth()" class="text-[11px] font-bold text-[#1E3A5F] bg-blue-50 active:bg-blue-100 px-2.5 py-1 rounded-lg">
+                    이번달로
+                </button>
+            </div>
+            <div id="monthSelector" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <button type="button" onclick="selectMonth(1)" id="m-btn-1" class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition flex flex-col items-center justify-center
+                        bg-slate-100 text-slate-600 active:bg-slate-200">
+                        <span>1월</span>
+                        
+                    </button>
+                
+                    <button type="button" onclick="selectMonth(2)" id="m-btn-2" class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition flex flex-col items-center justify-center
+                        bg-slate-100 text-slate-600 active:bg-slate-200">
+                        <span>2월</span>
+                        
+                    </button>
+                
+                    <button type="button" onclick="selectMonth(3)" id="m-btn-3" class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition flex flex-col items-center justify-center
+                        bg-slate-100 text-slate-600 active:bg-slate-200">
+                        <span>3월</span>
+                        
+                    </button>
+                
+                    <button type="button" onclick="selectMonth(4)" id="m-btn-4" class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition flex flex-col items-center justify-center
+                        bg-slate-100 text-slate-600 active:bg-slate-200">
+                        <span>4월</span>
+                        
+                    </button>
+                
+                    <button type="button" onclick="selectMonth(5)" id="m-btn-5" class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition flex flex-col items-center justify-center
+                        bg-slate-100 text-slate-600 active:bg-slate-200">
+                        <span>5월</span>
+                        
+                    </button>
+                
+                    <button type="button" onclick="selectMonth(6)" id="m-btn-6" class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition flex flex-col items-center justify-center
+                        bg-slate-100 text-slate-600 active:bg-slate-200">
+                        <span>6월</span>
+                        
+                    </button>
+                
+                    <button type="button" onclick="selectMonth(7)" id="m-btn-7" class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition flex flex-col items-center justify-center
+                        bg-slate-100 text-slate-600 active:bg-slate-200">
+                        <span>7월</span>
+                        
+                    </button>
+                
+                    <button type="button" onclick="selectMonth(8)" id="m-btn-8" class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition flex flex-col items-center justify-center
+                        bg-slate-100 text-slate-600 active:bg-slate-200">
+                        <span>8월</span>
+                        
+                    </button>
+                
+                    <button type="button" onclick="selectMonth(9)" id="m-btn-9" class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition flex flex-col items-center justify-center
+                        bg-slate-100 text-slate-600 active:bg-slate-200">
+                        <span>9월</span>
+                        
+                    </button>
+                
+                    <button type="button" onclick="selectMonth(10)" id="m-btn-10" class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition flex flex-col items-center justify-center
+                        bg-slate-100 text-slate-600 active:bg-slate-200">
+                        <span>10월</span>
+                        
+                    </button>
+                
+                    <button type="button" onclick="selectMonth(11)" id="m-btn-11" class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition flex flex-col items-center justify-center
+                        bg-[#1E3A5F] text-white shadow-sm">
+                        <span>11월</span>
+                        <span class="w-1 h-1 rounded-full mt-0.5 bg-amber-400"></span>
+                    </button>
+                
+                    <button type="button" onclick="selectMonth(12)" id="m-btn-12" class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition flex flex-col items-center justify-center
+                        bg-slate-100 text-slate-600 active:bg-slate-200">
+                        <span>12월</span>
+                        
+                    </button>
+                </div>
+        </section>
+
+        <!-- 2. 이달의 추천 제철 요리 (접기/펼치기 지원) -->
+        <section class="bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-3.5 text-white shadow-sm">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-sm">🍲</span>
+                    <span class="text-xs font-bold tracking-tight"><span id="recipeMonthLabel">11월</span> 추천 요리 (참고용)</span>
+                </div>
+                <button type="button" onclick="toggleRecipeCard()" id="recipeToggleBtn" class="text-[11px] font-semibold bg-black/15 active:bg-black/25 px-2.5 py-1 rounded-lg">
+                    접기
+                </button>
+            </div>
+            <div id="recipeBody" class="mt-2 space-y-1.5">
+                <div id="recipePills" class="flex flex-wrap gap-1.5">
+                <span class="bg-white/20 px-2.5 py-1 rounded-lg text-xs font-bold text-white">• 김장 겉절이 &amp; 수육</span>
+            
+                <span class="bg-white/20 px-2.5 py-1 rounded-lg text-xs font-bold text-white">• 굴밥</span>
+            
+                <span class="bg-white/20 px-2.5 py-1 rounded-lg text-xs font-bold text-white">• 꼬막 비빔밥</span>
+            </div>
+                <p id="recipeIngredients" class="text-[11px] text-amber-50 pt-1.5 border-t border-white/20 leading-relaxed">💡 김장철 보쌈 수육과 향긋한 통영 생굴 요리 추천</p>
+            </div>
+        </section>
+
+        <!-- 3. 담당자 필터 탭 (전체 / 경덕 / 정은 / 공통) -->
+        <section class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200/80" id="assigneeTabs">
+                    <button type="button" onclick="selectAssignee('ALL')" class="touch-target rounded-xl py-2 px-1 text-xs font-bold transition flex flex-col items-center justify-center
+                        bg-[#1E3A5F] text-white shadow-xs">
+                        <span>전체</span>
+                        <span class="text-[10px] mt-0.5 px-1.5 rounded-full bg-white/20 text-white">
+                            남은 16
+                        </span>
+                    </button>
+                
+                    <button type="button" onclick="selectAssignee('경덕')" class="touch-target rounded-xl py-2 px-1 text-xs font-bold transition flex flex-col items-center justify-center
+                        bg-transparent text-slate-600 active:bg-slate-100">
+                        <span>경덕</span>
+                        <span class="text-[10px] mt-0.5 px-1.5 rounded-full bg-slate-100 text-slate-500">
+                            남은 9
+                        </span>
+                    </button>
+                
+                    <button type="button" onclick="selectAssignee('정은')" class="touch-target rounded-xl py-2 px-1 text-xs font-bold transition flex flex-col items-center justify-center
+                        bg-transparent text-slate-600 active:bg-slate-100">
+                        <span>정은</span>
+                        <span class="text-[10px] mt-0.5 px-1.5 rounded-full bg-slate-100 text-slate-500">
+                            남은 3
+                        </span>
+                    </button>
+                
+                    <button type="button" onclick="selectAssignee('공통')" class="touch-target rounded-xl py-2 px-1 text-xs font-bold transition flex flex-col items-center justify-center
+                        bg-transparent text-slate-600 active:bg-slate-100">
+                        <span>공통</span>
+                        <span class="text-[10px] mt-0.5 px-1.5 rounded-full bg-slate-100 text-slate-500">
+                            남은 4
+                        </span>
+                    </button>
+                </section>
+
+        <!-- 4. 보기 모드 필터 (진행중 / ⭐ 이번주 / 완료됨 / 전체보기) -->
+        <section class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 space-y-2">
+            <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+                <button type="button" onclick="setViewMode('ACTIVE')" id="mode-ACTIVE" class="touch-target rounded-lg py-2 transition flex flex-col items-center justify-center bg-[#1E3A5F] text-white shadow-xs">
+                    <span>진행중</span>
+                    <span id="count-ACTIVE" class="text-[10px] opacity-80">16</span>
+                </button>
+                <button type="button" onclick="setViewMode('WEEKLY')" id="mode-WEEKLY" class="touch-target rounded-lg py-2 transition flex flex-col items-center justify-center text-slate-600 active:bg-slate-200/70">
+                    <span>⭐ 이번주</span>
+                    <span id="count-WEEKLY" class="text-[10px] opacity-80">0</span>
+                </button>
+                <button type="button" onclick="setViewMode('COMPLETED')" id="mode-COMPLETED" class="touch-target rounded-lg py-2 transition flex flex-col items-center justify-center text-slate-600 active:bg-slate-200/70">
+                    <span>완료됨</span>
+                    <span id="count-COMPLETED" class="text-[10px] opacity-80">0</span>
+                </button>
+                <button type="button" onclick="setViewMode('ALL')" id="mode-ALL" class="touch-target rounded-lg py-2 transition flex flex-col items-center justify-center text-slate-600 active:bg-slate-200/70">
+                    <span>전체보기</span>
+                    <span id="count-ALL" class="text-[10px] opacity-80">16</span>
+                </button>
+            </div>
+
+            <!-- 주기별 빠른 필터 -->
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar px-0.5 pb-0.5 text-[11px] font-semibold" id="categoryFilterBar">
+                <button type="button" onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-chip px-2.5 py-1.5 rounded-lg bg-slate-800 text-white shrink-0">전체 주기</button>
+                <button type="button" onclick="setCategoryFilter('매월')" data-cat="매월" class="cat-chip px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 shrink-0">매월</button>
+                <button type="button" onclick="setCategoryFilter('홀짝')" data-cat="홀짝" class="cat-chip px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 shrink-0">짝수/홀수달</button>
+                <button type="button" onclick="setCategoryFilter('분기반기')" data-cat="분기반기" class="cat-chip px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 shrink-0">분기/반기</button>
+                <button type="button" onclick="setCategoryFilter('월별')" data-cat="월별" class="cat-chip px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 shrink-0">월별 과제</button>
+                <button type="button" onclick="setCategoryFilter('연1회')" data-cat="연1회" class="cat-chip px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 shrink-0">연1회</button>
+            </div>
+        </section>
+
+        <!-- 이번주 할일 안내 배너 -->
+        <div id="weeklyGuideBanner" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-xs text-indigo-950 flex items-start gap-2">
+            <span class="text-base">⭐</span>
+            <div>
+                <p class="font-bold">경덕 · 정은 이번주 할일 공유 보드</p>
+                <p class="text-[11px] text-indigo-700 mt-0.5">각 카드 우측의 <b>☆</b> 버튼을 누르면 실시간으로 '이번주 할일'에 등록되며, 담당자 뱃지를 터치하면 <b>경덕 ↔ 정은 ↔ 공통</b> 담당자를 즉시 변경할 수 있습니다.</p>
+            </div>
+        </div>
+
+        <!-- 5. 할 일 카드 목록 -->
+        <section id="taskListContainer" class="space-y-2.5">
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('M-JE1-M11')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('M-JE1-M11')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-rose-50 text-rose-700 border-rose-200">
+                                정은 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700">매월</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            로청+음쓰기 청소
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('M-JE1-M11')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('M-JE1-M11')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('M-KD1-M11')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('M-KD1-M11')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-blue-50 text-blue-700 border-blue-200">
+                                경덕 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700">매월</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            화장실격주
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('M-KD1-M11')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('M-KD1-M11')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('M-KD2-M11')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('M-KD2-M11')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-blue-50 text-blue-700 border-blue-200">
+                                경덕 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700">매월</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            휴미더
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('M-KD2-M11')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('M-KD2-M11')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('M-KD3-M11')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('M-KD3-M11')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-blue-50 text-blue-700 border-blue-200">
+                                경덕 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700">매월</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            먼지(다용도/냉장/펜던/책장)
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('M-KD3-M11')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('M-KD3-M11')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('M-KD4-M11')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('M-KD4-M11')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-blue-50 text-blue-700 border-blue-200">
+                                경덕 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700">매월</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            러닝머신
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('M-KD4-M11')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('M-KD4-M11')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('MT-M11-1')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('MT-M11-1')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-emerald-50 text-emerald-700 border-emerald-200">
+                                공통 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-teal-50 text-teal-700">월별</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            시멘트, AV+다락 [2h]
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('MT-M11-1')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('MT-M11-1')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('MT-M11-2')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('MT-M11-2')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-emerald-50 text-emerald-700 border-emerald-200">
+                                공통 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-teal-50 text-teal-700">월별</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            옷 버림 [3h], 코타츠
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('MT-M11-2')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('MT-M11-2')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('MT-M11-3')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('MT-M11-3')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-emerald-50 text-emerald-700 border-emerald-200">
+                                공통 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-teal-50 text-teal-700">월별</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            부동전+월동 [1h] + 야외 덮개 + 물탱크 덮개
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('MT-M11-3')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('MT-M11-3')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('MT-M11-4')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('MT-M11-4')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-emerald-50 text-emerald-700 border-emerald-200">
+                                공통 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-teal-50 text-teal-700">월별</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            정화조(21+24)
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('MT-M11-4')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('MT-M11-4')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('O-JE1-M11')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('O-JE1-M11')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-rose-50 text-rose-700 border-rose-200">
+                                정은 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-50 text-cyan-700">홀수달</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            걸레받
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('O-JE1-M11')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('O-JE1-M11')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('O-JE2-M11')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('O-JE2-M11')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-rose-50 text-rose-700 border-rose-200">
+                                정은 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-50 text-cyan-700">홀수달</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            해원방
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('O-JE2-M11')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('O-JE2-M11')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('O-KD1-M11')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('O-KD1-M11')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-blue-50 text-blue-700 border-blue-200">
+                                경덕 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-50 text-cyan-700">홀수달</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            2층먼지
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('O-KD1-M11')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('O-KD1-M11')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('O-KD2-M11')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('O-KD2-M11')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-blue-50 text-blue-700 border-blue-200">
+                                경덕 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-50 text-cyan-700">홀수달</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            CDP
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('O-KD2-M11')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('O-KD2-M11')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('O-KD3-M11')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('O-KD3-M11')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-blue-50 text-blue-700 border-blue-200">
+                                경덕 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-50 text-cyan-700">홀수달</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            오븐
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('O-KD3-M11')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('O-KD3-M11')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('O-KD4-M11')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('O-KD4-M11')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-blue-50 text-blue-700 border-blue-200">
+                                경덕 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-50 text-cyan-700">홀수달</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            세차
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('O-KD4-M11')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('O-KD4-M11')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    border-slate-200/90">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('O-KD5-M11')" aria-label="완료 상태 전환" class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            border-slate-300 bg-white text-transparent">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            
+                            <button type="button" onclick="cycleTaskAssignee('O-KD5-M11')" title="터치하여 담당자 변경" class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition bg-blue-50 text-blue-700 border-blue-200">
+                                경덕 ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-50 text-cyan-700">홀수달</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep text-slate-800">
+                            영화
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('O-KD5-M11')" aria-label="이번주 할일 별표" class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            <span class="text-slate-300">☆</span>
+                        </button>
+                        
+                            <button type="button" onclick="carryOverTask('O-KD5-M11')" class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        
+                        
+                    </div>
+                </article>
+            </section>
+
+        <!-- 빈 상태 화면 -->
+        <section id="emptyStateContainer" class="bg-white rounded-2xl p-8 text-center border border-slate-200 shadow-sm hidden">
+            <div class="text-4xl mb-2" id="emptyEmoji">🎉</div>
+            <h3 class="text-sm font-bold text-slate-800" id="emptyTitle">남은 집안일이 모두 완료되었습니다!</h3>
+            <p class="text-xs text-slate-500 mt-1" id="emptyDesc">다른 월이나 담당자를 선택해 확인하거나 새 할 일을 추가할 수 있습니다.</p>
+        </section>
+
+    </main>
+
+    <!-- 우측 하단 플로팅 '+ 새 할일 추가' 버튼 -->
+    <div class="fixed bottom-0 left-0 right-0 z-20 pointer-events-none px-4" style="padding-bottom: calc(1rem + var(--safe-bottom));">
+        <div class="max-w-lg mx-auto flex justify-end">
+            <button type="button" onclick="openAddModal()" class="pointer-events-auto bg-[#1E3A5F] active:bg-slate-800 text-white font-bold text-sm px-5 py-3.5 rounded-full shadow-lg flex items-center gap-2 transition transform active:scale-95">
+                <span class="text-base leading-none">＋</span>
+                <span>새 할일 추가</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 모달 1: 새 할일 추가 바텀시트 -->
+    <div id="addTaskModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-end justify-center">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl p-5 animate-sheet shadow-2xl max-h-[90vh] overflow-y-auto" style="padding-bottom: calc(1.5rem + var(--safe-bottom));">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h2 class="text-base font-bold text-slate-800">📝 새 집안일 추가 (실시간 동기화)</h2>
+                <button type="button" onclick="closeAddModal()" class="touch-target text-slate-400 text-xl flex items-center justify-center">✕</button>
+            </div>
+            <form onsubmit="handleAddTaskSubmit(event)" class="space-y-3.5 mt-3.5 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">할 일 내용 <span class="text-rose-500">*</span></label>
+                    <input type="text" id="newTitle" required="" placeholder="예: 세탁조 클리너 돌리기, 현관 창틀 닦기" class="w-full touch-target px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 focus:outline-none focus:border-[#1E3A5F]">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">담당자</label>
+                        <select id="newAssignee" class="w-full touch-target px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900">
+                            <option value="경덕">경덕</option>
+                            <option value="정은">정은</option>
+                            <option value="공통" selected="">공통</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">주기 구분</label>
+                        <select id="newCategory" onchange="onNewCategoryChange()" class="w-full touch-target px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900">
+                            <option value="월별">월별 (선택한 달)</option>
+                            <option value="매월">매월 정기 (1~12월)</option>
+                            <option value="짝수달">짝수달 (2·4·6·8·10·12월)</option>
+                            <option value="홀수달">홀수달 (1·3·5·7·9·11월)</option>
+                            <option value="분기">분기별 (3·6·9·12월)</option>
+                            <option value="반기">반기별 (2·8월)</option>
+                            <option value="연1회">연1회 (1월)</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="newMonthWrapper">
+                    <label class="block font-bold text-slate-700 mb-1">대상 월</label>
+                    <select id="newMonth" class="w-full touch-target px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900">
+                        <!-- JS로 1~12월 채움 -->
+                    </select>
+                </div>
+                <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+                    <input type="checkbox" id="newWeeklyStar" class="w-5 h-5 rounded accent-[#1E3A5F]">
+                    <span class="text-xs font-bold text-slate-700">⭐ 등록과 동시에 '이번주 할일'에 별표 표시</span>
+                </label>
+                <button type="submit" class="w-full touch-target bg-[#1E3A5F] active:bg-slate-800 text-white font-bold text-sm py-3.5 rounded-xl shadow-md mt-2">
+                    저장하고 가족과 공유하기
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 모달 2: 연간 정기 관리 전체표 -->
+    <div id="overviewModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-end justify-center">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl p-5 animate-sheet shadow-2xl max-h-[88vh] flex flex-col" style="padding-bottom: calc(1.25rem + var(--safe-bottom));">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
+                <div>
+                    <h2 class="text-base font-bold text-slate-800">📊 연간 집관리 전체 요약표</h2>
+                    <p class="text-[11px] text-slate-500">엑셀 "집" 탭 기준 담당자·주기별 전체 항목</p>
+                </div>
+                <button type="button" onclick="closeOverviewModal()" class="touch-target text-slate-400 text-xl flex items-center justify-center">✕</button>
+            </div>
+            <div id="overviewContent" class="overflow-y-auto mt-3 space-y-3 text-xs pr-1">
+                <!-- JS로 전체 요약 렌더링 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 모달 4: 연도별/월별 한 일 기록 (완료 히스토리 & 수동 기록) -->
+    <div id="historyModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-end justify-center">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl p-5 animate-sheet shadow-2xl max-h-[90vh] flex flex-col" style="padding-bottom: calc(1.25rem + var(--safe-bottom));">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
+                <div>
+                    <h2 class="text-base font-bold text-slate-800">📜 연도별 · 월별 한 일 기록</h2>
+                    <p class="text-[11px] text-slate-500">완료된 집안일과 직접 남긴 작업 이력을 모아봅니다</p>
+                </div>
+                <button type="button" onclick="closeHistoryModal()" class="touch-target text-slate-400 text-xl flex items-center justify-center">✕</button>
+            </div>
+
+            <!-- 필터 바: 연도 / 월 / 담당자 -->
+            <div class="grid grid-cols-3 gap-2 pt-3 shrink-0 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">연도</label>
+                    <select id="historyYearFilter" onchange="renderHistoryLog()" class="w-full touch-target px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800">
+                        <option value="ALL">전체 연도</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">월</label>
+                    <select id="historyMonthFilter" onchange="renderHistoryLog()" class="w-full touch-target px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800">
+                        <option value="ALL">전체 월</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">담당자</label>
+                    <select id="historyAssigneeFilter" onchange="renderHistoryLog()" class="w-full touch-target px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800">
+                        <option value="ALL">전체</option>
+                        <option value="경덕">경덕</option>
+                        <option value="정은">정은</option>
+                        <option value="공통">공통</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 직접 한 일 추가 폼 토글 -->
+            <div class="mt-2.5 shrink-0">
+                <button type="button" onclick="toggleManualHistoryForm()" id="manualHistoryToggleBtn" class="w-full touch-target py-2 px-3 rounded-xl bg-amber-50 active:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold flex items-center justify-center gap-1.5">
+                    <span>✍️</span><span>직접 한 일 기록 남기기 (과거/추가 작업)</span>
+                </button>
+                <form id="manualHistoryForm" onsubmit="handleManualHistorySubmit(event)" class="hidden mt-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+                    <input type="text" id="histTitle" required="" placeholder="한 일 내용 (예: 거실 전구 교체, 베란다 물청소)" class="w-full touch-target px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-900">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">완료일</label>
+                            <input type="date" id="histDate" required="" class="w-full touch-target px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-xs text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">담당자</label>
+                            <select id="histAssignee" class="w-full touch-target px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-xs text-slate-900">
+                                <option value="경덕">경덕</option>
+                                <option value="정은">정은</option>
+                                <option value="공통" selected="">공통</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">구분</label>
+                            <select id="histCategory" class="w-full touch-target px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-xs text-slate-900">
+                                <option value="수동기록">수동기록</option>
+                                <option value="월별">월별</option>
+                                <option value="매월">매월</option>
+                                <option value="짝수달">짝수달</option>
+                                <option value="홀수달">홀수달</option>
+                                <option value="분기">분기</option>
+                                <option value="반기">반기</option>
+                                <option value="연1회">연1회</option>
+                            </select>
+                        </div>
+                    </div>
+                    <input type="text" id="histMemo" placeholder="메모 (선택: 소요시간, 특이사항 등)" class="w-full touch-target px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-900">
+                    <button type="submit" class="w-full touch-target bg-[#1E3A5F] active:bg-slate-800 text-white font-bold py-2.5 rounded-xl">
+                        기록 저장하기
+                    </button>
+                </form>
+            </div>
+
+            <!-- 기록 요약 카운트 -->
+            <div class="flex items-center justify-between mt-3 mb-1.5 px-1 text-[11px] text-slate-500 shrink-0">
+                <span id="historyCountLabel">총 0건의 기록</span>
+                <span>최신순 정렬</span>
+            </div>
+
+            <!-- 기록 목록 -->
+            <div id="historyListContainer" class="overflow-y-auto space-y-2 pr-0.5 flex-1 text-xs">
+                <!-- JS 렌더링 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 모달 3: 설정 / HTML 다운로드 / 초기 데이터 재설정 -->
+    <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-900/60 flex items-end justify-center">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl p-5 animate-sheet shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" style="padding-bottom: calc(1.5rem + var(--safe-bottom));">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h2 class="text-base font-bold text-slate-800">⚙️ 설정 및 배포 파일 저장</h2>
+                <button type="button" onclick="closeSettingsModal()" class="touch-target text-slate-400 text-xl flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <!-- GitHub Pages용 HTML 다운로드 -->
+                <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5 space-y-2">
+                    <p class="font-bold text-[#1E3A5F]">🚀 GitHub Pages 업로드용 파일 받기</p>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">
+                        현재 Firebase 설정이 모두 포함된 단일 <b>index.html</b> 파일을 내려받아 GitHub 레포지토리에 올리면 가족 전용 인터넷 링크로 바로 사용하실 수 있습니다.
+                    </p>
+                    <button type="button" onclick="downloadStandaloneHTML()" class="w-full touch-target bg-[#1E3A5F] active:bg-slate-800 text-white font-bold py-3 rounded-xl shadow-xs">
+                        ⬇️ index.html 파일 다운로드
+                    </button>
+                </div>
+
+                <!-- 새해 시작 (연도 전환) -->
+                <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <p class="font-bold text-emerald-900">🌅 새해 시작 (연도 전환)</p>
+                        <span id="settingsActiveYearTag" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-600 text-white">현재 2026년</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">
+                        지금까지 쌓인 <b>📜 한 일 기록</b>은 100% 보존하고, 기준 연도를 다음 해로 넘기며 정기·연1회·월별 체크리스트를 새로 시작합니다.
+                    </p>
+                    <button type="button" onclick="closeSettingsModal(); openNewYearModal();" class="w-full touch-target bg-emerald-600 active:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-xs">
+                        🌅 새해 시작 설정 열기
+                    </button>
+                </div>
+
+                <!-- DB 경로 정보 -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1">
+                    <p class="font-bold text-slate-700">☁️ 실시간 데이터베이스 연결 정보</p>
+                    <p class="text-[11px] text-slate-500">프로젝트 ID: <span class="font-mono font-bold text-slate-700">work-bfda3</span></p>
+                    <p class="text-[11px] text-slate-500">저장 경로: <span class="font-mono font-bold text-slate-700">/house_dashboard_v2</span> · <span class="font-mono font-bold text-slate-700">/house_history_v1</span></p>
+                </div>
+
+                <!-- 초기 데이터 재설정 -->
+                <div class="pt-2 border-t border-slate-100">
+                    <button type="button" onclick="askResetDatabase()" class="w-full touch-target bg-rose-50 active:bg-rose-100 text-rose-700 font-bold py-3 rounded-xl border border-rose-200">
+                        🔄 초기 데이터 재설정 (엑셀 원본 복구)
+                    </button>
+                    <div id="resetConfirmBox" class="hidden mt-2 p-3 bg-rose-50 rounded-xl border border-rose-200 text-center space-y-2">
+                        <p class="font-bold text-rose-800">클라우드 DB의 모든 체크/추가 기록을 지우고 엑셀 원본 항목으로 초기화할까요?</p>
+                        <div class="flex gap-2 justify-center">
+                            <button type="button" onclick="executeResetDatabase()" class="touch-target px-4 py-2 bg-rose-600 text-white font-bold rounded-lg">예, 재설정합니다</button>
+                            <button type="button" onclick="cancelResetDatabase()" class="touch-target px-4 py-2 bg-white text-slate-700 font-bold rounded-lg border border-slate-300">취소</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모달 5: 새해 시작 (연도 전환) 확인 바텀시트 -->
+    <div id="newYearModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-end justify-center">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl p-5 animate-sheet shadow-2xl space-y-3.5 max-h-[92vh] overflow-y-auto" style="padding-bottom: calc(1.5rem + var(--safe-bottom));">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h2 class="text-base font-bold text-slate-800">🌅 새해 시작 (연도 전환)</h2>
+                    <p class="text-[11px] text-slate-500" id="newYearSubtitle">2026년 → 2027년 기준 대시보드로 전환합니다</p>
+                </div>
+                <button type="button" onclick="closeNewYearModal()" class="touch-target text-slate-400 text-xl flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+                <!-- 보존 안내 -->
+                <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-3 space-y-1">
+                    <p class="font-bold text-[#1E3A5F]">✅ 그대로 보존되는 데이터</p>
+                    <ul class="text-[11px] text-slate-700 space-y-1 list-disc pl-4">
+                        <li>지금까지 쌓인 <b>📜 한 일 기록</b> (연도별·월별 완료 이력 전체)</li>
+                        <li>직접 추가한 정기 집안일 항목</li>
+                    </ul>
+                </div>
+
+                <!-- 전환 안내 -->
+                <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 space-y-1">
+                    <p class="font-bold text-amber-900">🔄 새해 기준으로 전환되는 항목</p>
+                    <ul class="text-[11px] text-slate-700 space-y-1 list-disc pl-4">
+                        <li>관리 기준 연도가 <b id="newYearFromToLabel">2026년 → 2027년</b>으로 변경됩니다.</li>
+                        <li>매월·짝수월·홀수월·분기·반기·월별 과제 및 <b>연1회(대전+이모+아빠)</b> 항목이 새해에 다시 체크할 수 있도록 초기화됩니다.</li>
+                    </ul>
+                </div>
+
+                <!-- 미완료 항목 처리 옵션 -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+                    <p class="font-bold text-slate-800">작년 미완료 항목 처리 방식 선택 (<span id="unfinishedCountBadge" class="text-rose-600">0건</span>)</p>
+                    <label class="flex items-start gap-2.5 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer">
+                        <input type="radio" name="newYearCarryOption" value="clean" checked="" class="mt-0.5 accent-[#1E3A5F]">
+                        <div>
+                            <p class="font-bold text-slate-800">깔끔하게 새로 시작 (기본 권장)</p>
+                            <p class="text-[11px] text-slate-500">이월 표시를 모두 비우고 새해 1월부터 깨끗하게 시작합니다.</p>
+                        </div>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer">
+                        <input type="radio" name="newYearCarryOption" value="carry" class="mt-0.5 accent-[#1E3A5F]">
+                        <div>
+                            <p class="font-bold text-slate-800">미완료 항목을 새해 1월로 이월해서 이어하기</p>
+                            <p class="text-[11px] text-slate-500">작년에 못 끝낸 항목에 <span class="text-amber-600 font-bold">⚠️ 작년 이월</span> 뱃지를 달아 1월 상단에 모읍니다.</p>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeNewYearModal()" class="flex-1 touch-target py-3 rounded-xl bg-slate-100 active:bg-slate-200 text-slate-700 font-bold text-xs">
+                        취소
+                    </button>
+                    <button type="button" onclick="executeNewYearTransition()" id="confirmNewYearBtn" class="flex-[2] touch-target py-3 rounded-xl bg-emerald-600 active:bg-emerald-700 text-white font-bold text-xs shadow-sm">
+                        🌅 2027년 새해 시작하기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 whitespace-nowrap opacity-0">2026년 기준 집관리 데이터를 클라우드에 등록했습니다</div>
+
+    <!-- Firebase SDK v10.14.1 Modular CDN 및 애플리케이션 스크립트 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import { getDatabase, ref, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+        // =====================================================================
+        // 1. Firebase 설정 (사용자 제공 work-bfda3 프로젝트)
+        // =====================================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyBh28flaoSn-ZRTQmxbn62pcFnt0FIHjWk",
+            authDomain: "work-bfda3.firebaseapp.com",
+            databaseURL: "https://work-bfda3-default-rtdb.firebaseio.com",
+            projectId: "work-bfda3",
+            storageBucket: "work-bfda3.firebasestorage.app",
+            messagingSenderId: "912656649948",
+            appId: "1:912656649948:web:ebf371982a9c8cc12e2e19",
+            measurementId: "G-DXWZBK5SJ6"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const DB_ROOT_PATH = "house_dashboard_v2";
+        const LEGACY_DB_PATH = "house_tasks_v1";
+        const HISTORY_ROOT_PATH = "house_history_v1";
+        const dashboardRef = ref(db, DB_ROOT_PATH);
+        const tasksRef = ref(db, `${DB_ROOT_PATH}/tasks`);
+        const activeYearRef = ref(db, `${DB_ROOT_PATH}/activeYear`);
+        const legacyTasksRef = ref(db, LEGACY_DB_PATH);
+        const historyRef = ref(db, HISTORY_ROOT_PATH);
+        const connectedRef = ref(db, ".info/connected");
+
+        // =====================================================================
+        // 2. 엑셀("집" 탭) 기준 100% 무누락 시드 데이터 생성기
+        // =====================================================================
+        function buildInitialSeedTasks() {
+            const seed = {};
+            const addSeed = (id, title, assignee, month, category, isCustom = false) => {
+                seed[id] = {
+                    id,
+                    title,
+                    assignee,
+                    month,
+                    origMonth: month,
+                    category,
+                    completed: false,
+                    weekly: false,
+                    carriedOver: false,
+                    carriedFromYear: false,
+                    isCustom
+                };
+            };
+
+            // 1. 연1회 (매년 1월 생성, 경덕)
+            addSeed("Y-01", "대전 + 이모 + 아빠 관련 연간 일정", "경덕", 1, "연1회");
+
+            // 2. 매월 정기 (1월 ~ 12월 각각 독립 인스턴스로 생성하여 월별 완료/이월 독립 관리)
+            const monthlyKD = [
+                { code: "M-KD1", title: "화장실격주" },
+                { code: "M-KD2", title: "휴미더" },
+                { code: "M-KD3", title: "먼지(다용도/냉장/펜던/책장)" },
+                { code: "M-KD4", title: "러닝머신" }
+            ];
+            const monthlyJE = [
+                { code: "M-JE1", title: "로청+음쓰기 청소" }
+            ];
+            for (let m = 1; m <= 12; m++) {
+                monthlyKD.forEach(item => addSeed(`${item.code}-M${m}`, item.title, "경덕", m, "매월"));
+                monthlyJE.forEach(item => addSeed(`${item.code}-M${m}`, item.title, "정은", m, "매월"));
+            }
+
+            // 3. 짝수월 정기 (2, 4, 6, 8, 10, 12월)
+            const evenMonths = [2, 4, 6, 8, 10, 12];
+            const evenKD = [
+                { code: "E-KD1", title: "도마" },
+                { code: "E-KD2", title: "공청기" }
+            ];
+            const evenJE = [
+                { code: "E-JE1", title: "식초컵" },
+                { code: "E-JE2", title: "밥솥" },
+                { code: "E-JE3", title: "식세" },
+                { code: "E-JE4", title: "앞판(신발/세면/주방/냉장)" },
+                { code: "E-JE5", title: "쓰레기통" }
+            ];
+            evenMonths.forEach(m => {
+                evenKD.forEach(item => addSeed(`${item.code}-M${m}`, item.title, "경덕", m, "짝수달"));
+                evenJE.forEach(item => addSeed(`${item.code}-M${m}`, item.title, "정은", m, "짝수달"));
+            });
+
+            // 4. 홀수월 정기 (1, 3, 5, 7, 9, 11월 - 경덕: 2층먼지/CDP/오븐/세차/영화, 정은: 걸레받/해원방)
+            const oddMonths = [1, 3, 5, 7, 9, 11];
+            const oddKD = [
+                { code: "O-KD1", title: "2층먼지" },
+                { code: "O-KD2", title: "CDP" },
+                { code: "O-KD3", title: "오븐" },
+                { code: "O-KD4", title: "세차" },
+                { code: "O-KD5", title: "영화" }
+            ];
+            const oddJE = [
+                { code: "O-JE1", title: "걸레받" },
+                { code: "O-JE2", title: "해원방" }
+            ];
+            oddMonths.forEach(m => {
+                oddKD.forEach(item => addSeed(`${item.code}-M${m}`, item.title, "경덕", m, "홀수달"));
+                oddJE.forEach(item => addSeed(`${item.code}-M${m}`, item.title, "정은", m, "홀수달"));
+            });
+
+            // 5. 분기별 (3, 6, 9, 12월)
+            const quarterMonths = [3, 6, 9, 12];
+            const quarterKD = [
+                { code: "Q-KD1", title: "도마" },
+                { code: "Q-KD2", title: "매트등 + 쿠션 (26.4 AV + 초록 세탁)" },
+                { code: "Q-KD3", title: "후드 위" },
+                { code: "Q-KD4", title: "물탱크 말리기" },
+                { code: "Q-KD5", title: "세탁+건조기 케어" }
+            ];
+            const quarterJE = [
+                { code: "Q-JE1", title: "신발장 겉" },
+                { code: "Q-JE2", title: "식물 닦기" }
+            ];
+            quarterMonths.forEach(m => {
+                quarterKD.forEach(item => addSeed(`${item.code}-M${m}`, item.title, "경덕", m, "분기"));
+                quarterJE.forEach(item => addSeed(`${item.code}-M${m}`, item.title, "정은", m, "분기"));
+            });
+
+            // 6. 반기별 (2, 8월 - 경덕)
+            const halfMonths = [2, 8];
+            const halfKD = [
+                { code: "H-KD1", title: "세탁실" },
+                { code: "H-KD2", title: "청소기" },
+                { code: "H-KD3", title: "변기 뒤" },
+                { code: "H-KD4", title: "러닝머신 오일 작업" }
+            ];
+            halfMonths.forEach(m => {
+                halfKD.forEach(item => addSeed(`${item.code}-M${m}`, item.title, "경덕", m, "반기"));
+            });
+
+            // 7. 월별 집관리 과제 (공통, 1월 ~ 12월 전체 항목 누락 없음)
+            const monthlyTasksByMonth = {
+                1: [
+                    "냉장고 안(23) [4h]",
+                    "그릇(렌지그릇) [1h]",
+                    "실리콘(걸레받, 개미)",
+                    "식세 고무, 벽 닦기",
+                    "그라인더 [0.5h], 후드 [0.5h]"
+                ],
+                2: [
+                    "다용도+버리기 [4h]",
+                    "샤워실(유리+타일+변기:25)",
+                    "샤워기 교체(23) [0.5h]",
+                    "내시경",
+                    "그림 교체 [1h]"
+                ],
+                3: [
+                    "에어컨(26업체)",
+                    "차 필터(21+23+25)",
+                    "전정공부[1h]",
+                    "화분 비료 [0.5h]",
+                    "돌데크+낙엽+안밖블로+시멘 [5h](전구뒤)",
+                    "창문 간단+창틀 모기장 [2h]"
+                ],
+                4: [
+                    "카페 소풍",
+                    "스테인(22/24/25/26) or 정원 [5h]",
+                    "문 조정",
+                    "꽃+모종+씨 [3h]",
+                    "드라이클리닝"
+                ],
+                5: [
+                    "개미약+실내삽목",
+                    "밖 실리콘(돌출창+전구뒤+처마옆 [2h]+천장덮)+발수 [3h]",
+                    "카펫 치우기, 분갈이 [1h]",
+                    "에어컨(25) 실링+실외기 [2h]",
+                    "입구장 간단정리 [1h], 배수+오수함 [2h]"
+                ],
+                6: [
+                    "바닥 틈, 쌀통 제습+월계수",
+                    "신발장+구두, 온실 덮개",
+                    "책장 안+벤치 창고+제습제 [3h]",
+                    "집 사진 [1h], 카펫 치우기, 구충"
+                ],
+                7: [
+                    "타프 덮기, 로봇(25), 재활용통",
+                    "후드 [0.5h], 토분 닦기",
+                    "카메라 [5h]",
+                    "지붕골/창고+이케들+보일러실 덮기 [5h]"
+                ],
+                8: [
+                    "[8월초] 책장 뒤, 제습 필터 [1h]",
+                    "샤워실(욕조)",
+                    "가죽+옷 [2h] + 곰팡이 체크",
+                    "다용도 간단 [1h]"
+                ],
+                9: [
+                    "책장 뒤 체크, 가구 [2h] + 스피커 밑",
+                    "물탱크(22) [2h], 안밖 블로어"
+                ],
+                10: [
+                    "돌데크+시멘트+발수(25)+중미산",
+                    "1층 침대 등 밑 [2h], 유리창 [2h]",
+                    "보일러 필터 [1h] (배관 5년)",
+                    "분갈이 [1h]",
+                    "냉장고 뒤(23+25) or 밀린 일정 정리 [2h]"
+                ],
+                11: [
+                    "시멘트, AV+다락 [2h]",
+                    "옷 버림 [3h], 코타츠",
+                    "부동전+월동 [1h] + 야외 덮개 + 물탱크 덮개",
+                    "정화조(21+24)"
+                ],
+                12: [
+                    "목욕, 냉장고 뒤(23+25) [2h]",
+                    "입구장정리 [1h], 토분 닦기 [1h]",
+                    "청정기 집(25) / 차(25) + 공조(23) [0.5h]",
+                    "커피 청소 [0.5h], 집 내부 사진 [1h]",
+                    "아이폰+사진+백업 [2h], 올해의 정리"
+                ]
+            };
+
+            Object.entries(monthlyTasksByMonth).forEach(([mStr, list]) => {
+                const m = Number(mStr);
+                list.forEach((title, idx) => {
+                    addSeed(`MT-M${m}-${idx + 1}`, title, "공통", m, "월별");
+                });
+            });
+
+            return seed;
+        }
+
+        // 월별 제철 추천 요리 데이터
+        const SEASONAL_RECIPES = {
+            1: { dishes: ["꼬막무침", "동태찌개", "더덕구이"], tip: "제철 꼬막·우엉·더덕으로 겨울 면역력을 채우는 식단" },
+            2: { dishes: ["봄동겉절이", "바지락칼국수", "아귀찜"], tip: "입춘 무렵 달큰한 봄동과 시원한 바지락 요리 추천" },
+            3: { dishes: ["냉이달래된장찌개", "주꾸미볶음", "쑥국"], tip: "향긋한 봄나물(냉이·달래·쑥)과 제철 주꾸미 활용" },
+            4: { dishes: ["두릅숙회", "키조개 버터구이", "미더덕 된장국"], tip: "봄철 원기회복에 좋은 두릅과 조개류 요리" },
+            5: { dishes: ["갑오징어 미나리 초무침", "바지락 쑥전", "매실청 담그기"], tip: "향긋한 미나리와 쫄깃한 갑오징어, 청매실 준비 시기" },
+            6: { dishes: ["감자전", "매실 장아찌", "장어구이"], tip: "초여름 햇감자 요리와 기력 보충 장어 메뉴" },
+            7: { dishes: ["열무비빔국수", "찐옥수수", "초계국수"], tip: "무더위를 식혀주는 시원한 국수와 햇옥수수 간식" },
+            8: { dishes: ["전복 삼계탕", "애호박전", "오징어 물회"], tip: "말복 보양식과 여름 제철 채소·해산물 요리" },
+            9: { dishes: ["대하 소금구이", "꽃게탕", "전어구이"], tip: "가을 시작과 함께 살이 꽉 찬 대하와 수꽃게 요리" },
+            10: { dishes: ["홍합탕", "밤 보늬조림", "굴전"], tip: "선선한 날씨에 어울리는 햇밤과 초겨울 생굴 메뉴" },
+            11: { dishes: ["김장 겉절이 & 수육", "굴밥", "꼬막 비빔밥"], tip: "김장철 보쌈 수육과 향긋한 통영 생굴 요리 추천" },
+            12: { dishes: ["대방어회", "굴떡국", "석화구이"], tip: "연말 홈파티에 어울리는 기름진 겨울 대방어와 석화" }
+        };
+
+        // =====================================================================
+        // 3. 실시간 상태 및 Firebase 리스너 연결
+        // =====================================================================
+        const REAL_CURRENT_MONTH = new Date().getMonth() + 1;
+        const REAL_CURRENT_YEAR = new Date().getFullYear();
+        let activeYear = REAL_CURRENT_YEAR;
+        let selectedMonth = REAL_CURRENT_MONTH;
+        let selectedAssignee = "ALL"; // "ALL" | "경덕" | "정은" | "공통"
+        let selectedViewMode = "ACTIVE"; // "ACTIVE" | "WEEKLY" | "COMPLETED" | "ALL"
+        let selectedCategoryFilter = "ALL";
+        let tasksMap = {};
+        let historyMap = {};
+        let isSeeding = false;
+
+        // iPhone Safari 프라이빗 브라우징/제한 환경 대비 안전 메모리 폴백
+        const memoryFallbackStore = {};
+        function safeGetItem(key) {
+            try {
+                return window.localStorage.getItem(key);
+            } catch (e) {
+                return memoryFallbackStore[key] || null;
+            }
+        }
+        function safeSetItem(key, val) {
+            try {
+                window.localStorage.setItem(key, val);
+            } catch (e) {
+                memoryFallbackStore[key] = val;
+            }
+        }
+
+        function formatTodayISO() {
+            const now = new Date();
+            const y = activeYear || now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, "0");
+            const d = String(now.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+        }
+
+        function buildHistoryEntry({ id, taskId, title, assignee, category, completedDate, memo = "", source = "auto" }) {
+            const dateStr = completedDate || formatTodayISO();
+            const parts = dateStr.split("-");
+            const year = Number(parts[0]) || activeYear || REAL_CURRENT_YEAR;
+            const month = Number(parts[1]) || REAL_CURRENT_MONTH;
+            return {
+                id: id || `HIST-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                taskId: taskId || "",
+                title,
+                assignee: assignee || "공통",
+                category: category || "월별",
+                completedDate: dateStr,
+                dateStr,
+                cycle: category || "월별",
+                year,
+                month,
+                memo: memo || "",
+                source,
+                completedAt: Date.now(),
+                createdAt: Date.now()
+            };
+        }
+
+        // Realtime Database 연결 상태 감지
+        onValue(connectedRef, (snap) => {
+            const badge = document.getElementById("syncStatusBadge");
+            if (!badge) return;
+            if (snap.val() === true) {
+                badge.textContent = "🟢 실시간 동기화";
+                badge.className = "inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-100 border border-emerald-300/30";
+            } else {
+                badge.textContent = "🔴 오프라인";
+                badge.className = "inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-400/25 text-rose-100 border border-rose-300/30";
+            }
+        });
+
+        // Realtime Database 실시간 구독 (한 일 기록)
+        onValue(historyRef, (snapshot) => {
+            const val = snapshot.val();
+            historyMap = val || {};
+            safeSetItem(HISTORY_ROOT_PATH, JSON.stringify(historyMap));
+            const hModal = document.getElementById("historyModal");
+            if (hModal && !hModal.classList.contains("hidden")) {
+                populateHistoryYearOptions();
+                renderHistoryLog();
+            }
+        }, (error) => {
+            console.error("Firebase 히스토리 읽기 오류:", error);
+            const cached = safeGetItem(HISTORY_ROOT_PATH);
+            if (cached) {
+                try { historyMap = JSON.parse(cached); } catch (e) {}
+            }
+        });
+
+        // Realtime Database 실시간 구독 (대시보드 상태 + 기준 연도)
+        onValue(dashboardRef, async (snapshot) => {
+            const val = snapshot.val();
+            if ((!val || !val.tasks) && !isSeeding) {
+                isSeeding = true;
+                try {
+                    const seedData = buildInitialSeedTasks();
+                    const initPayload = {
+                        activeYear: REAL_CURRENT_YEAR,
+                        tasks: seedData
+                    };
+                    await set(dashboardRef, initPayload);
+                    activeYear = REAL_CURRENT_YEAR;
+                    tasksMap = seedData;
+                    showToast(`${REAL_CURRENT_YEAR}년 기준 집관리 데이터를 클라우드에 등록했습니다`);
+                } catch (err) {
+                    console.error("초기 시딩 오류:", err);
+                    activeYear = REAL_CURRENT_YEAR;
+                    tasksMap = buildInitialSeedTasks();
+                    showToast("DB 권한 확인 필요 (로컬 임시 모드로 표시됩니다)");
+                } finally {
+                    isSeeding = false;
+                }
+            } else if (val) {
+                activeYear = Number(val.activeYear) || REAL_CURRENT_YEAR;
+                tasksMap = val.tasks || {};
+            }
+            renderAll();
+        }, (error) => {
+            console.error("Firebase 읽기 오류:", error);
+            if (Object.keys(tasksMap).length === 0) {
+                tasksMap = buildInitialSeedTasks();
+            }
+            renderAll();
+        });
+
+        // =====================================================================
+        // 4. UI 렌더링 함수들
+        // =====================================================================
+        function getAllTaskList() {
+            return Object.values(tasksMap || {});
+        }
+
+        function renderYearIndicators() {
+            const badge = document.getElementById("activeYearBadge");
+            if (badge) badge.textContent = `${activeYear}년 기준`;
+
+            const settingsTag = document.getElementById("settingsActiveYearTag");
+            if (settingsTag) settingsTag.textContent = `현재 ${activeYear}년`;
+
+            const autoBanner = document.getElementById("newYearAutoBanner");
+            const autoBannerTitle = document.getElementById("newYearAutoBannerTitle");
+            if (autoBanner) {
+                if (REAL_CURRENT_YEAR > activeYear) {
+                    autoBanner.classList.remove("hidden");
+                    if (autoBannerTitle) {
+                        autoBannerTitle.textContent = `🎊 ${REAL_CURRENT_YEAR}년 새해가 되었습니다! (현재 ${activeYear}년 기준)`;
+                    }
+                } else {
+                    autoBanner.classList.add("hidden");
+                }
+            }
+        }
+
+        function renderMonthBar() {
+            document.getElementById("currentMonthHeading").textContent = `${activeYear}년 ${selectedMonth}월 집관리`;
+            const container = document.getElementById("monthSelector");
+            let html = "";
+            for (let m = 1; m <= 12; m++) {
+                const isSelected = m === selectedMonth;
+                const isToday = m === REAL_CURRENT_MONTH;
+                html += `
+                    <button type="button" onclick="selectMonth(${m})" id="m-btn-${m}"
+                        class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition flex flex-col items-center justify-center
+                        ${isSelected ? "bg-[#1E3A5F] text-white shadow-sm" : "bg-slate-100 text-slate-600 active:bg-slate-200"}">
+                        <span>${m}월</span>
+                        ${isToday ? `<span class="w-1 h-1 rounded-full mt-0.5 ${isSelected ? "bg-amber-400" : "bg-[#1E3A5F]"}"></span>` : ""}
+                    </button>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function scrollMonthIntoView() {
+            const el = document.getElementById(`m-btn-${selectedMonth}`);
+            if (el && el.scrollIntoView) {
+                el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+            }
+        }
+
+        function renderRecipeBanner() {
+            document.getElementById("recipeMonthLabel").textContent = `${selectedMonth}월`;
+            const recipe = SEASONAL_RECIPES[selectedMonth];
+            document.getElementById("recipePills").innerHTML = recipe.dishes.map(d => `
+                <span class="bg-white/20 px-2.5 py-1 rounded-lg text-xs font-bold text-white">• ${d}</span>
+            `).join("");
+            document.getElementById("recipeIngredients").textContent = `💡 ${recipe.tip}`;
+        }
+
+        function renderAssigneeTabs() {
+            const monthTasks = getAllTaskList().filter(t => Number(t.month) === selectedMonth);
+            const tabs = [
+                { key: "ALL", label: "전체" },
+                { key: "경덕", label: "경덕" },
+                { key: "정은", label: "정은" },
+                { key: "공통", label: "공통" }
+            ];
+
+            document.getElementById("assigneeTabs").innerHTML = tabs.map(tab => {
+                const remaining = monthTasks.filter(t => {
+                    if (tab.key !== "ALL" && t.assignee !== tab.key) return false;
+                    return !t.completed;
+                }).length;
+
+                const active = selectedAssignee === tab.key;
+                return `
+                    <button type="button" onclick="selectAssignee('${tab.key}')"
+                        class="touch-target rounded-xl py-2 px-1 text-xs font-bold transition flex flex-col items-center justify-center
+                        ${active ? "bg-[#1E3A5F] text-white shadow-xs" : "bg-transparent text-slate-600 active:bg-slate-100"}">
+                        <span>${tab.label}</span>
+                        <span class="text-[10px] mt-0.5 px-1.5 rounded-full ${active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"}">
+                            남은 ${remaining}
+                        </span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function renderTaskCards() {
+            const allMonthFiltered = getAllTaskList().filter(t => {
+                if (Number(t.month) !== selectedMonth) return false;
+                if (selectedAssignee !== "ALL" && t.assignee !== selectedAssignee) return false;
+
+                if (selectedCategoryFilter === "매월" && t.category !== "매월") return false;
+                if (selectedCategoryFilter === "홀짝" && t.category !== "짝수달" && t.category !== "홀수달") return false;
+                if (selectedCategoryFilter === "분기반기" && t.category !== "분기" && t.category !== "반기") return false;
+                if (selectedCategoryFilter === "월별" && t.category !== "월별") return false;
+                if (selectedCategoryFilter === "연1회" && t.category !== "연1회") return false;
+
+                return true;
+            });
+
+            const activeList = allMonthFiltered.filter(t => !t.completed);
+            const weeklyList = allMonthFiltered.filter(t => Boolean(t.weekly));
+            const completedList = allMonthFiltered.filter(t => Boolean(t.completed));
+
+            document.getElementById("count-ACTIVE").textContent = activeList.length;
+            document.getElementById("count-WEEKLY").textContent = weeklyList.length;
+            document.getElementById("count-COMPLETED").textContent = completedList.length;
+            document.getElementById("count-ALL").textContent = allMonthFiltered.length;
+
+            // 보기 모드 버튼 스타일 업데이트
+            ["ACTIVE", "WEEKLY", "COMPLETED", "ALL"].forEach(mode => {
+                const btn = document.getElementById(`mode-${mode}`);
+                if (selectedViewMode === mode) {
+                    btn.className = "touch-target rounded-lg py-2 transition flex flex-col items-center justify-center bg-[#1E3A5F] text-white shadow-xs";
+                } else {
+                    btn.className = "touch-target rounded-lg py-2 transition flex flex-col items-center justify-center text-slate-600 active:bg-slate-200/70";
+                }
+            });
+
+            const guideBanner = document.getElementById("weeklyGuideBanner");
+            if (selectedViewMode === "WEEKLY") guideBanner.classList.remove("hidden");
+            else guideBanner.classList.add("hidden");
+
+            let visibleList = [];
+            if (selectedViewMode === "ACTIVE") visibleList = activeList;
+            else if (selectedViewMode === "WEEKLY") visibleList = weeklyList;
+            else if (selectedViewMode === "COMPLETED") visibleList = completedList;
+            else visibleList = allMonthFiltered;
+
+            // 정렬: 미완료 우선 -> 이월 항목 우선 -> ID 순
+            visibleList.sort((a, b) => {
+                if (Boolean(a.completed) !== Boolean(b.completed)) {
+                    return a.completed ? 1 : -1;
+                }
+                if (Boolean(a.carriedOver) !== Boolean(b.carriedOver)) {
+                    return b.carriedOver ? 1 : -1;
+                }
+                return String(a.id).localeCompare(String(b.id));
+            });
+
+            const container = document.getElementById("taskListContainer");
+            const emptyBox = document.getElementById("emptyStateContainer");
+
+            if (visibleList.length === 0) {
+                container.innerHTML = "";
+                emptyBox.classList.remove("hidden");
+                if (selectedViewMode === "WEEKLY") {
+                    document.getElementById("emptyEmoji").textContent = "⭐";
+                    document.getElementById("emptyTitle").textContent = "이번주 할일이 아직 선택되지 않았습니다";
+                    document.getElementById("emptyDesc").textContent = "각 항목 우측의 ☆ 별표를 눌러 이번 주 할 일을 지정해 보세요.";
+                } else if (selectedViewMode === "COMPLETED") {
+                    document.getElementById("emptyEmoji").textContent = "📋";
+                    document.getElementById("emptyTitle").textContent = "완료된 항목이 아직 없습니다";
+                    document.getElementById("emptyDesc").textContent = "집안일을 마친 뒤 체크박스를 누르면 이곳으로 모입니다.";
+                } else {
+                    document.getElementById("emptyEmoji").textContent = "🎉";
+                    document.getElementById("emptyTitle").textContent = "남은 집안일이 모두 완료되었습니다!";
+                    document.getElementById("emptyDesc").textContent = "다른 월이나 담당자를 선택해 확인하거나 새 할 일을 추가할 수 있습니다.";
+                }
+                return;
+            }
+
+            emptyBox.classList.add("hidden");
+            container.innerHTML = visibleList.map(task => renderSingleCard(task)).join("");
+        }
+
+        function renderSingleCard(task) {
+            const done = Boolean(task.completed);
+            const carried = Boolean(task.carriedOver);
+            const carriedFromYear = Boolean(task.carriedFromYear);
+            const weekly = Boolean(task.weekly);
+
+            let assigneeStyle = "bg-emerald-50 text-emerald-700 border-emerald-200";
+            if (task.assignee === "경덕") assigneeStyle = "bg-blue-50 text-blue-700 border-blue-200";
+            else if (task.assignee === "정은") assigneeStyle = "bg-rose-50 text-rose-700 border-rose-200";
+
+            const catBadgeStyles = {
+                "연1회": "bg-purple-50 text-purple-700",
+                "매월": "bg-slate-100 text-slate-700",
+                "짝수달": "bg-indigo-50 text-indigo-700",
+                "홀수달": "bg-cyan-50 text-cyan-700",
+                "분기": "bg-amber-50 text-amber-800",
+                "반기": "bg-orange-50 text-orange-800",
+                "월별": "bg-teal-50 text-teal-700"
+            };
+            const catClass = catBadgeStyles[task.category] || "bg-slate-100 text-slate-700";
+
+            return `
+                <article class="bg-white rounded-2xl p-3.5 shadow-sm border transition-all flex items-start gap-2.5
+                    ${done ? "border-emerald-200/80 bg-emerald-50/20" : carried ? "border-amber-300 bg-amber-50/15" : "border-slate-200/90"}">
+                    
+                    <!-- 완료 체크 버튼 -->
+                    <button type="button" onclick="toggleTaskComplete('${task.id}')" aria-label="완료 상태 전환"
+                        class="touch-target -ml-1 -mt-1 flex items-center justify-center rounded-xl active:bg-slate-100 shrink-0">
+                        <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold transition
+                            ${done ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-300 bg-white text-transparent"}">
+                            ✓
+                        </span>
+                    </button>
+
+                    <!-- 본문 및 뱃지 -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <div class="flex items-center flex-wrap gap-1.5 mb-1.5">
+                            ${carried ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-white">${carriedFromYear ? "⚠️ 작년 이월" : "⚠️ 이월"}</span>` : ""}
+                            <button type="button" onclick="cycleTaskAssignee('${task.id}')" title="터치하여 담당자 변경"
+                                class="px-2 py-0.5 rounded-md text-[11px] font-bold border active:scale-95 transition ${assigneeStyle}">
+                                ${task.assignee} ↻
+                            </button>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${catClass}">${task.category}</span>
+                        </div>
+                        <p class="text-sm font-bold leading-snug break-keep ${done ? "line-through text-slate-400" : "text-slate-800"}">
+                            ${escapeHTML(task.title)}
+                        </p>
+                    </div>
+
+                    <!-- 우측 액션 (별표 / 이월 / 커스텀 삭제) -->
+                    <div class="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
+                        <button type="button" onclick="toggleTaskWeekly('${task.id}')" aria-label="이번주 할일 별표"
+                            class="touch-target flex items-center justify-center rounded-xl active:bg-slate-100 text-lg transition">
+                            ${weekly ? '<span class="text-amber-400">★</span>' : '<span class="text-slate-300">☆</span>'}
+                        </button>
+                        ${!done ? `
+                            <button type="button" onclick="carryOverTask('${task.id}')"
+                                class="touch-target px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-amber-100 text-slate-600 active:text-amber-800 text-[11px] font-bold border border-slate-200/80 transition">
+                                이월→
+                            </button>
+                        ` : ""}
+                        ${task.isCustom ? `
+                            <button type="button" onclick="deleteCustomTask('${task.id}')" aria-label="추가 항목 삭제"
+                                class="touch-target px-2 py-1.5 rounded-xl text-slate-400 active:text-rose-600 text-xs font-bold">
+                                🗑
+                            </button>
+                        ` : ""}
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderAll() {
+            renderYearIndicators();
+            renderMonthBar();
+            renderRecipeBanner();
+            renderAssigneeTabs();
+            renderTaskCards();
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        // =====================================================================
+        // 5. Firebase 실시간 쓰기 액션 핸들러 (전역 window 바인딩)
+        // =====================================================================
+        window.selectMonth = function(m) {
+            selectedMonth = m;
+            renderAll();
+        };
+
+        window.changeMonthBy = function(delta) {
+            let next = selectedMonth + delta;
+            if (next < 1) next = 12;
+            if (next > 12) next = 1;
+            selectedMonth = next;
+            renderAll();
+            scrollMonthIntoView();
+        };
+
+        window.jumpToCurrentMonth = function() {
+            selectedMonth = REAL_CURRENT_MONTH;
+            renderAll();
+            scrollMonthIntoView();
+            showToast(`${REAL_CURRENT_MONTH}월 일정으로 이동했습니다`);
+        };
+
+        window.selectAssignee = function(assignee) {
+            selectedAssignee = assignee;
+            renderAssigneeTabs();
+            renderTaskCards();
+        };
+
+        window.setViewMode = function(mode) {
+            selectedViewMode = mode;
+            renderTaskCards();
+        };
+
+        window.setCategoryFilter = function(cat) {
+            selectedCategoryFilter = cat;
+            document.querySelectorAll(".cat-chip").forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = "cat-chip px-2.5 py-1.5 rounded-lg bg-slate-800 text-white shrink-0";
+                } else {
+                    btn.className = "cat-chip px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 shrink-0";
+                }
+            });
+            renderTaskCards();
+        };
+
+        window.toggleRecipeCard = function() {
+            const body = document.getElementById("recipeBody");
+            const btn = document.getElementById("recipeToggleBtn");
+            if (body.classList.contains("hidden")) {
+                body.classList.remove("hidden");
+                btn.textContent = "접기";
+            } else {
+                body.classList.add("hidden");
+                btn.textContent = "펼치기";
+            }
+        };
+
+        // 완료 체크 토글 (완료 시 연도별/월별 한 일 기록에 자동 적재)
+        window.toggleTaskComplete = async function(taskId) {
+            const task = tasksMap[taskId];
+            if (!task) return;
+            const nextCompleted = !task.completed;
+            const todayISO = formatTodayISO();
+            const historyId = `HIST-${activeYear}-${taskId}`;
+
+            tasksMap[taskId].completed = nextCompleted;
+            if (nextCompleted) {
+                tasksMap[taskId].lastCompletedDate = todayISO;
+            }
+            renderAssigneeTabs();
+            renderTaskCards();
+
+            try {
+                const taskPatch = nextCompleted
+                    ? { completed: true, lastCompletedDate: todayISO }
+                    : { completed: false };
+                await update(ref(db, `${DB_ROOT_PATH}/tasks/${taskId}`), taskPatch);
+
+                if (nextCompleted) {
+                    const entry = buildHistoryEntry({
+                        id: historyId,
+                        taskId,
+                        title: task.title,
+                        assignee: task.assignee,
+                        category: task.category,
+                        completedDate: todayISO,
+                        memo: task.carriedFromYear ? "작년 이월 항목 완료" : task.carriedOver ? "이월 항목 완료" : "",
+                        source: "auto"
+                    });
+                    historyMap[historyId] = entry;
+                    safeSetItem(HISTORY_ROOT_PATH, JSON.stringify(historyMap));
+                    await set(ref(db, `${HISTORY_ROOT_PATH}/${historyId}`), entry);
+                    showToast(`✅ 완료! '${entry.year}년 ${entry.month}월 한 일 기록'에 저장됨`);
+                } else {
+                    if (historyMap[historyId]) {
+                        delete historyMap[historyId];
+                        safeSetItem(HISTORY_ROOT_PATH, JSON.stringify(historyMap));
+                        await remove(ref(db, `${HISTORY_ROOT_PATH}/${historyId}`));
+                    }
+                    showToast("진행중으로 되돌렸습니다");
+                }
+            } catch (e) {
+                showToast("⚠️ 동기화 저장 중 오류가 발생했습니다");
+            }
+        };
+
+        // 담당자 원터치 순환 변경 (경덕 -> 정은 -> 공통)
+        window.cycleTaskAssignee = async function(taskId) {
+            const task = tasksMap[taskId];
+            if (!task) return;
+            const order = ["경덕", "정은", "공통"];
+            const nextAssignee = order[(order.indexOf(task.assignee) + 1) % order.length];
+            tasksMap[taskId].assignee = nextAssignee;
+            renderAssigneeTabs();
+            renderTaskCards();
+
+            try {
+                await update(ref(db, `${DB_ROOT_PATH}/tasks/${taskId}`), { assignee: nextAssignee });
+                showToast(`담당자가 '${nextAssignee}'(으)로 변경되었습니다`);
+            } catch (e) {
+                showToast("⚠️ 담당자 변경 저장 실패");
+            }
+        };
+
+        // 이번주 할일 별표 토글
+        window.toggleTaskWeekly = async function(taskId) {
+            const task = tasksMap[taskId];
+            if (!task) return;
+            const nextWeekly = !task.weekly;
+            tasksMap[taskId].weekly = nextWeekly;
+            renderTaskCards();
+
+            try {
+                await update(ref(db, `${DB_ROOT_PATH}/tasks/${taskId}`), { weekly: nextWeekly });
+                showToast(nextWeekly ? "⭐ 이번주 할일에 등록되었습니다" : "이번주 할일에서 해제했습니다");
+            } catch (e) {
+                showToast("⚠️ 저장 실패");
+            }
+        };
+
+        // 다음 달로 이월 (12월 -> 1월)
+        window.carryOverTask = async function(taskId) {
+            const task = tasksMap[taskId];
+            if (!task) return;
+            const currentM = Number(task.month);
+            const nextMonth = currentM === 12 ? 1 : currentM + 1;
+
+            tasksMap[taskId].month = nextMonth;
+            tasksMap[taskId].carriedOver = true;
+            tasksMap[taskId].weekly = false;
+            renderAssigneeTabs();
+            renderTaskCards();
+
+            try {
+                await update(ref(db, `${DB_ROOT_PATH}/tasks/${taskId}`), {
+                    month: nextMonth,
+                    carriedOver: true,
+                    weekly: false
+                });
+                showToast(`⚠️ ${nextMonth}월로 이월되었습니다`);
+            } catch (e) {
+                showToast("⚠️ 이월 저장 실패");
+            }
+        };
+
+        // 사용자 추가 항목 삭제
+        window.deleteCustomTask = async function(taskId) {
+            const task = tasksMap[taskId];
+            if (!task || !task.isCustom) return;
+            delete tasksMap[taskId];
+            renderAssigneeTabs();
+            renderTaskCards();
+
+            try {
+                await remove(ref(db, `${DB_ROOT_PATH}/tasks/${taskId}`));
+                showToast("추가한 항목이 삭제되었습니다");
+            } catch (e) {
+                showToast("⚠️ 삭제 실패");
+            }
+        };
+
+        // =====================================================================
+        // 6. 새 할일 추가 모달 & 연간 요약 모달
+        // =====================================================================
+        window.openAddModal = function() {
+            const monthSel = document.getElementById("newMonth");
+            if (monthSel && monthSel.options.length === 0) {
+                for (let m = 1; m <= 12; m++) {
+                    const opt = document.createElement("option");
+                    opt.value = String(m);
+                    opt.textContent = `${m}월`;
+                    monthSel.appendChild(opt);
+                }
+            }
+            monthSel.value = String(selectedMonth);
+            document.getElementById("newCategory").value = "월별";
+            onNewCategoryChange();
+            document.getElementById("addTaskModal").classList.remove("hidden");
+        };
+
+        window.closeAddModal = function() {
+            document.getElementById("addTaskModal").classList.add("hidden");
+        };
+
+        window.onNewCategoryChange = function() {
+            const cat = document.getElementById("newCategory").value;
+            const wrap = document.getElementById("newMonthWrapper");
+            if (cat === "월별") wrap.classList.remove("hidden");
+            else wrap.classList.add("hidden");
+        };
+
+        window.handleAddTaskSubmit = async function(e) {
+            e.preventDefault();
+            const title = document.getElementById("newTitle").value.trim();
+            if (!title) return;
+            const assignee = document.getElementById("newAssignee").value;
+            const category = document.getElementById("newCategory").value;
+            const targetMonth = Number(document.getElementById("newMonth").value) || selectedMonth;
+            const weekly = document.getElementById("newWeeklyStar").checked;
+
+            let months = [targetMonth];
+            if (category === "매월") months = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+            else if (category === "짝수달") months = [2, 4, 6, 8, 10, 12];
+            else if (category === "홀수달") months = [1, 3, 5, 7, 9, 11];
+            else if (category === "분기") months = [3, 6, 9, 12];
+            else if (category === "반기") months = [2, 8];
+            else if (category === "연1회") months = [1];
+
+            const baseId = `CUST-${Date.now()}`;
+            const updates = {};
+            months.forEach(m => {
+                const id = `${baseId}-M${m}`;
+                const item = {
+                    id,
+                    title,
+                    assignee,
+                    month: m,
+                    origMonth: m,
+                    category,
+                    completed: false,
+                    weekly: m === selectedMonth ? weekly : false,
+                    carriedOver: false,
+                    carriedFromYear: false,
+                    isCustom: true
+                };
+                tasksMap[id] = item;
+                updates[`${DB_ROOT_PATH}/tasks/${id}`] = item;
+            });
+
+            document.getElementById("newTitle").value = "";
+            document.getElementById("newWeeklyStar").checked = false;
+            closeAddModal();
+            renderAll();
+
+            try {
+                await update(ref(db), updates);
+                showToast("📝 새 집안일이 실시간으로 추가되었습니다");
+            } catch (err) {
+                showToast("⚠️ 새 할일 저장 오류");
+            }
+        };
+
+        window.openOverviewModal = function() {
+            const sections = [
+                { title: "📅 연 1회 (1월)", items: ["[경덕] 대전 + 이모 + 아빠 관련 연간 일정"] },
+                { title: "🔁 매월 정기 (1~12월)", items: ["[경덕] 화장실격주, 휴미더, 먼지(다용도/냉장/펜던/책장), 러닝머신", "[정은] 로청+음쓰기 청소"] },
+                { title: "2️⃣ 짝수월 (2·4·6·8·10·12월)", items: ["[경덕] 도마, 공청기", "[정은] 식초컵, 밥솥, 식세, 앞판(신발/세면/주방/냉장), 쓰레기통"] },
+                { title: "1️⃣ 홀수월 (1·3·5·7·9·11월)", items: ["[경덕] 2층먼지, CDP, 오븐, 세차, 영화", "[정은] 걸레받, 해원방"] },
+                { title: "🌱 분기별 (3·6·9·12월)", items: ["[경덕] 도마, 매트등+쿠션(26.4 AV+초록세탁), 후드 위, 물탱크 말리기, 세탁+건조기 케어", "[정은] 신발장 겉, 식물 닦기"] },
+                { title: "🌗 반기별 (2·8월)", items: ["[경덕] 세탁실, 청소기, 변기 뒤, 러닝머신 오일 작업"] }
+            ];
+            document.getElementById("overviewContent").innerHTML = sections.map(sec => `
+                <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-1">
+                    <p class="font-bold text-[#1E3A5F]">${sec.title}</p>
+                    ${sec.items.map(line => `<p class="text-[11px] text-slate-700 leading-relaxed">• ${escapeHTML(line)}</p>`).join("")}
+                </div>
+            `).join("");
+            document.getElementById("overviewModal").classList.remove("hidden");
+        };
+
+        window.closeOverviewModal = function() {
+            document.getElementById("overviewModal").classList.add("hidden");
+        };
+
+        // =====================================================================
+        // 7-A. 새해 시작 (연도 전환) 모달 및 실행 로직
+        // =====================================================================
+        window.openNewYearModal = function() {
+            const nextYear = activeYear + 1;
+            const unfinishedCount = getAllTaskList().filter(t => !t.completed).length;
+
+            document.getElementById("newYearSubtitle").textContent = `${activeYear}년 → ${nextYear}년 기준 대시보드로 전환합니다`;
+            document.getElementById("newYearFromToLabel").textContent = `${activeYear}년 → ${nextYear}년`;
+            document.getElementById("unfinishedCountBadge").textContent = `${unfinishedCount}건`;
+            document.getElementById("confirmNewYearBtn").textContent = `🌅 ${nextYear}년 새해 시작하기`;
+            document.getElementById("newYearModal").classList.remove("hidden");
+        };
+
+        window.closeNewYearModal = function() {
+            document.getElementById("newYearModal").classList.add("hidden");
+        };
+
+        window.executeNewYearTransition = async function() {
+            const nextYear = activeYear + 1;
+            const carryOption = document.querySelector('input[name="newYearCarryOption"]:checked')?.value || "clean";
+            const freshSeed = buildInitialSeedTasks();
+            const nextTasks = {};
+
+            // 1. 기본 시드(연1회·매월·짝수·홀수·분기·반기·월별 과제)는 새해 1~12월 원래 자리로 초기화
+            Object.entries(freshSeed).forEach(([id, seedItem]) => {
+                const prev = tasksMap[id];
+                const wasUnfinished = prev && !prev.completed;
+                if (carryOption === "carry" && wasUnfinished) {
+                    nextTasks[id] = {
+                        ...seedItem,
+                        month: 1,
+                        completed: false,
+                        weekly: false,
+                        carriedOver: true,
+                        carriedFromYear: true
+                    };
+                } else {
+                    nextTasks[id] = {
+                        ...seedItem,
+                        completed: false,
+                        weekly: false,
+                        carriedOver: false,
+                        carriedFromYear: false
+                    };
+                }
+            });
+
+            // 2. 사용자가 직접 추가한 커스텀 항목도 보존하여 새해 기준으로 초기화
+            Object.entries(tasksMap || {}).forEach(([id, task]) => {
+                if (!task || !task.isCustom || nextTasks[id]) return;
+                const origM = Number(task.origMonth || task.month) || 1;
+                const wasUnfinished = !task.completed;
+                if (carryOption === "carry" && wasUnfinished) {
+                    nextTasks[id] = {
+                        ...task,
+                        month: 1,
+                        origMonth: origM,
+                        completed: false,
+                        weekly: false,
+                        carriedOver: true,
+                        carriedFromYear: true
+                    };
+                } else {
+                    nextTasks[id] = {
+                        ...task,
+                        month: origM,
+                        origMonth: origM,
+                        completed: false,
+                        weekly: false,
+                        carriedOver: false,
+                        carriedFromYear: false
+                    };
+                }
+            });
+
+            activeYear = nextYear;
+            tasksMap = nextTasks;
+            selectedMonth = 1;
+            closeNewYearModal();
+            renderAll();
+            scrollMonthIntoView();
+
+            try {
+                await set(dashboardRef, {
+                    activeYear: nextYear,
+                    tasks: nextTasks
+                });
+                showToast(`🌅 ${nextYear}년 새해 시작 완료! (작년 한 일 기록 보존됨)`);
+            } catch (e) {
+                showToast("⚠️ 새해 전환 클라우드 저장 중 오류가 발생했습니다");
+            }
+        };
+
+        // =====================================================================
+        // 7-B. 연도별/월별 한 일 기록 모달 & 수동 기록/필터
+        // =====================================================================
+        function populateHistoryYearOptions() {
+            const select = document.getElementById("historyYearFilter");
+            if (!select) return;
+            const prevVal = select.value || "ALL";
+            const yearsSet = new Set([activeYear, REAL_CURRENT_YEAR, REAL_CURRENT_YEAR - 1]);
+            Object.values(historyMap || {}).forEach(item => {
+                if (item && item.year) yearsSet.add(Number(item.year));
+            });
+            const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
+            select.innerHTML = `<option value="ALL">전체 연도</option>` + sortedYears.map(y =>
+                `<option value="${y}">${y}년</option>`
+            ).join("");
+            if (Array.from(select.options).some(o => o.value === prevVal)) {
+                select.value = prevVal;
+            }
+
+            const monthSelect = document.getElementById("historyMonthFilter");
+            if (monthSelect && monthSelect.options.length <= 1) {
+                for (let m = 1; m <= 12; m++) {
+                    const opt = document.createElement("option");
+                    opt.value = String(m);
+                    opt.textContent = `${m}월`;
+                    monthSelect.appendChild(opt);
+                }
+            }
+        }
+
+        window.openHistoryModal = function() {
+            populateHistoryYearOptions();
+            const dateInput = document.getElementById("histDate");
+            if (dateInput && !dateInput.value) {
+                dateInput.value = formatTodayISO();
+            }
+            renderHistoryLog();
+            document.getElementById("historyModal").classList.remove("hidden");
+        };
+
+        window.closeHistoryModal = function() {
+            document.getElementById("historyModal").classList.add("hidden");
+        };
+
+        window.toggleManualHistoryForm = function() {
+            const form = document.getElementById("manualHistoryForm");
+            const btn = document.getElementById("manualHistoryToggleBtn");
+            const isHidden = form.classList.contains("hidden");
+            if (isHidden) {
+                form.classList.remove("hidden");
+                document.getElementById("histDate").value = formatTodayISO();
+                btn.innerHTML = `<span>▴</span><span>입력창 닫기</span>`;
+            } else {
+                form.classList.add("hidden");
+                btn.innerHTML = `<span>✍️</span><span>직접 한 일 기록 남기기 (과거/추가 작업)</span>`;
+            }
+        };
+
+        window.handleManualHistorySubmit = async function(e) {
+            e.preventDefault();
+            const title = document.getElementById("histTitle").value.trim();
+            if (!title) return;
+            const completedDate = document.getElementById("histDate").value || formatTodayISO();
+            const assignee = document.getElementById("histAssignee").value;
+            const category = document.getElementById("histCategory").value;
+            const memo = document.getElementById("histMemo").value.trim();
+
+            const entry = buildHistoryEntry({
+                title,
+                assignee,
+                category,
+                completedDate,
+                memo,
+                source: "manual"
+            });
+
+            historyMap[entry.id] = entry;
+            safeSetItem(HISTORY_ROOT_PATH, JSON.stringify(historyMap));
+
+            document.getElementById("histTitle").value = "";
+            document.getElementById("histMemo").value = "";
+            populateHistoryYearOptions();
+            renderHistoryLog();
+
+            try {
+                await set(ref(db, `${HISTORY_ROOT_PATH}/${entry.id}`), entry);
+                showToast(`📜 ${entry.year}년 ${entry.month}월 기록에 추가되었습니다`);
+            } catch (err) {
+                showToast("⚠️ 기록 저장 중 오류가 발생했습니다");
+            }
+        };
+
+        window.deleteHistoryEntry = async function(entryId) {
+            if (!historyMap[entryId]) return;
+            delete historyMap[entryId];
+            safeSetItem(HISTORY_ROOT_PATH, JSON.stringify(historyMap));
+            renderHistoryLog();
+            try {
+                await remove(ref(db, `${HISTORY_ROOT_PATH}/${entryId}`));
+                showToast("기록이 삭제되었습니다");
+            } catch (err) {
+                showToast("⚠️ 기록 삭제 오류");
+            }
+        };
+
+        window.renderHistoryLog = function() {
+            const container = document.getElementById("historyListContainer");
+            const countLabel = document.getElementById("historyCountLabel");
+            if (!container) return;
+
+            const yearVal = document.getElementById("historyYearFilter")?.value || "ALL";
+            const monthVal = document.getElementById("historyMonthFilter")?.value || "ALL";
+            const assigneeVal = document.getElementById("historyAssigneeFilter")?.value || "ALL";
+
+            const filtered = Object.values(historyMap || {})
+                .filter(item => {
+                    if (!item || !item.title) return false;
+                    if (yearVal !== "ALL" && String(item.year) !== yearVal) return false;
+                    if (monthVal !== "ALL" && String(item.month) !== monthVal) return false;
+                    if (assigneeVal !== "ALL" && item.assignee !== assigneeVal) return false;
+                    return true;
+                })
+                .sort((a, b) => {
+                    const dCmp = String(b.completedDate || "").localeCompare(String(a.completedDate || ""));
+                    if (dCmp !== 0) return dCmp;
+                    return (b.createdAt || 0) - (a.createdAt || 0);
+                });
+
+            if (countLabel) {
+                countLabel.textContent = `총 ${filtered.length}건의 한 일 기록`;
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-slate-50 rounded-2xl p-6 text-center border border-slate-200/80">
+                        <p class="text-2xl mb-1.5">🗂️</p>
+                        <p class="font-bold text-slate-700">선택한 조건의 한 일 기록이 없습니다</p>
+                        <p class="text-[11px] text-slate-500 mt-1">할 일을 완료 체크하거나 위 버튼으로 직접 한 일을 남겨보세요.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                let badgeCls = "bg-emerald-50 text-emerald-700 border-emerald-200";
+                if (item.assignee === "경덕") badgeCls = "bg-blue-50 text-blue-700 border-blue-200";
+                else if (item.assignee === "정은") badgeCls = "bg-rose-50 text-rose-700 border-rose-200";
+
+                return `
+                    <div class="bg-white rounded-2xl p-3 border border-slate-200/90 shadow-2xs flex items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center flex-wrap gap-1.5 mb-1">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#1E3A5F] text-white">
+                                    ${item.year}년 ${item.month}월 (${escapeHTML(item.completedDate)})
+                                </span>
+                                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${badgeCls}">
+                                    ${escapeHTML(item.assignee)}
+                                </span>
+                                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600">
+                                    ${escapeHTML(item.category || "월별")}
+                                </span>
+                            </div>
+                            <p class="text-xs font-bold text-slate-800 break-keep">${escapeHTML(item.title)}</p>
+                            ${item.memo ? `<p class="text-[11px] text-slate-500 mt-0.5">📝 ${escapeHTML(item.memo)}</p>` : ""}
+                        </div>
+                        <button type="button" onclick="deleteHistoryEntry('${item.id}')" aria-label="기록 삭제" class="touch-target px-2 text-slate-400 active:text-rose-600 text-xs font-bold shrink-0">
+                            ✕
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        };
+
+        window.openSettingsModal = function() {
+            document.getElementById("resetConfirmBox").classList.add("hidden");
+            document.getElementById("settingsModal").classList.remove("hidden");
+        };
+
+        window.closeSettingsModal = function() {
+            document.getElementById("settingsModal").classList.add("hidden");
+        };
+
+        window.askResetDatabase = function() {
+            document.getElementById("resetConfirmBox").classList.remove("hidden");
+        };
+
+        window.cancelResetDatabase = function() {
+            document.getElementById("resetConfirmBox").classList.add("hidden");
+        };
+
+        window.executeResetDatabase = async function() {
+            const freshSeed = buildInitialSeedTasks();
+            activeYear = REAL_CURRENT_YEAR;
+            tasksMap = freshSeed;
+            renderAll();
+            closeSettingsModal();
+            try {
+                await set(dashboardRef, {
+                    activeYear: REAL_CURRENT_YEAR,
+                    tasks: freshSeed
+                });
+                showToast("🔄 엑셀 원본 데이터로 클라우드 DB가 재설정되었습니다");
+            } catch (e) {
+                showToast("⚠️ DB 재설정 저장 중 오류가 발생했습니다");
+            }
+        };
+
+        // GitHub Pages 배포용 단일 HTML 다운로드
+        window.downloadStandaloneHTML = function() {
+            const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "index.html";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("⬇️ index.html 파일이 다운로드되었습니다");
+        };
+
+        // 토스트 알림
+        let toastTimeout = null;
+        function showToast(msg) {
+            const el = document.getElementById("toastBanner");
+            el.textContent = msg;
+            el.classList.remove("opacity-0");
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                el.classList.add("opacity-0");
+            }, 2400);
+        }
+
+        // 초기 화면 즉시 렌더링 후 스크롤 위치 정렬
+        renderAll();
+        setTimeout(scrollMonthIntoView, 150);
+    </script>
+
+<iframe style="display: none;"></iframe><iframe src="https://s-gke-usc1-nssi2-29.firebaseio.com/.lp?dframe=t&amp;id=1947056&amp;pw=NvhOo6sAoT&amp;ns=work-bfda3-default-rtdb" style="display: none;"></iframe></body></html>
