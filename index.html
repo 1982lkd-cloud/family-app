@@ -1242,10 +1242,11 @@
     <!-- 토스트 알림 -->
     <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 whitespace-nowrap opacity-0"></div>
 
-    <!-- Firebase SDK v10.14.1 Modular CDN 및 애플리케이션 스크립트 -->
+<!-- Firebase SDK v10.14.1 Modular CDN 및 애플리케이션 스크립트 -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
         import { getDatabase, ref, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+        import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
         // =====================================================================
         // 1. Firebase 설정 (사용자 제공 work-bfda3 프로젝트)
@@ -1262,6 +1263,7 @@
         };
 
         const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
         const db = getDatabase(app);
         const DB_ROOT_PATH = "house_dashboard_v2";
         const LEGACY_DB_PATH = "house_tasks_v1";
@@ -1273,6 +1275,35 @@
         const historyRef = ref(db, HISTORY_ROOT_PATH);
         const connectedRef = ref(db, ".info/connected");
 
+        // 익명 로그인 보장 (중복 호출 방지용 프로미스 캐시)
+        let authReadyPromise = null;
+        function ensureAnonymousAuth() {
+            if (authReadyPromise) return authReadyPromise;
+            authReadyPromise = new Promise((resolve, reject) => {
+                const stop = onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        stop();
+                        resolve(user);
+                        return;
+                    }
+                    try {
+                        const cred = await signInAnonymously(auth);
+                        stop();
+                        resolve(cred.user);
+                    } catch (err) {
+                        stop();
+                        authReadyPromise = null;
+                        reject(err);
+                    }
+                });
+            });
+            return authReadyPromise;
+        }
+
+        // 기존 DB 구독(onValue) 시작 부분에 아래 한 줄이 먼저 실행되도록 연결
+        // 예: async function startSync() { await ensureAnonymousAuth(); onValue(dashboardRef, ...); }
+        window.ensureAnonymousAuth = ensureAnonymousAuth;
+        
         // =====================================================================
         // 2. 엑셀("집" 탭) 기준 100% 무누락 시드 데이터 생성기
         // =====================================================================
